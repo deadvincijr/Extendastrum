@@ -30,8 +30,8 @@ let dialogIndex = 0;
 // Define the total bounds of the playable area for the minimap
 const TOTAL_WORLD_X_MIN = -500;
 const TOTAL_WORLD_Y_MIN = -2200;
-const TOTAL_WORLD_WIDTH = 3000; // from -500 to 2500
-const TOTAL_WORLD_HEIGHT = 3200; // from -2200 to 1000
+const TOTAL_WORLD_WIDTH = 4300; // from -500 to 3800
+const TOTAL_WORLD_HEIGHT = 4700; // from -2200 to 2500
 
 // Track which keys are currently held down
 const keys = { left: false, up: false, right: false, down: false };
@@ -186,9 +186,13 @@ function isValidWorldPosition(x, y) {
     const inHallway = (x >= 900 && x <= 1100 - size && y >= -200 && y <= 0);
     // Quest Room bounds: x between -500 and 2500, y between -2200 and -200
     const inRoom = (x >= -500 && x <= 2500 - size && y >= -2200 && y <= -200);
+    
+    // Area 2 bounds
+    const inArea2Hallway = (x >= 1950 && x <= 2300 - size && y >= 400 && y <= 600 - size);
+    const inArea2Main = (x >= 2250 && x <= 3800 - size && y >= -500 && y <= 2500 - size);
 
     // Check if player is in a valid zone
-    const inWalkableArea = inMain || ( (questDialogState >= 1 && hasMinimap) && (inHallway || inRoom) );
+    const inWalkableArea = inMain || ( (questDialogState >= 1 && hasMinimap) && (inHallway || inRoom) ) || inArea2Hallway || inArea2Main;
     if (!inWalkableArea) return false;
 
     // Check for collision with maze walls if the quest has started
@@ -400,23 +404,44 @@ function buyMinimap() {
     }
 }
 
-const initialDialog = [
+const initialDialog1 = [
     "So, you wanna become a space traveler eh?",
     "I might be able to help you out, but first I need a favor.",
     "I dropped my gloves out in the unpowered area behind this building. I'll give you authorization to go there and find my gloves.",
     "Here, take these credits and go next door to buy a minimap radar. It's dark back there and you won't be able to see much."
 ];
+
 const reminderDialog = [
     "Take the credits I gave you and go buy a minimap so you can see in the unpowered area."
 ];
 
+const completedDialog1 = [
+    "Ah, you found my gloves! Thanks, that's a big help.",
+    "I'm setting up your next mission now."
+];
+
+const initialDialog2 = [
+    "Alright, for your next task, I need you to venture further out.",
+    "But let's wait until the next area is ready."
+];
+
+const reminderDialog2 = [
+    "Just hang tight, the next area isn't ready yet."
+];
+
 function talkToNpc() {
     if (questDialogState === 0) {
-        showDialog(initialDialog);
-    } else if (questDialogState >= 1) {
-        if (!hasMinimap) {
+        showDialog(initialDialog1);
+    } else if (questDialogState === 1) {
+        if (questCompleted) {
+            showDialog(completedDialog1);
+        } else if (!hasMinimap) {
             showDialog(reminderDialog);
         }
+    } else if (questDialogState === 2) {
+        showDialog(initialDialog2);
+    } else if (questDialogState >= 3) {
+        showDialog(reminderDialog2);
     }
 }
 
@@ -435,7 +460,7 @@ function progressDialog() {
     } else {
         $('#dialog-box').hide();
         isUIVisible = false;
-        if (questDialogState === 0 && currentDialog === initialDialog) {
+        if (questDialogState === 0 && currentDialog === initialDialog1) {
             questDialogState = 1;
             credits += 50;
             updateCreditDisplay();
@@ -445,6 +470,10 @@ function progressDialog() {
                 $('#minimap-hallway, #minimap-quest-room, #minimap-gloves, .minimap-maze-wall, .minimap-credit').show();
             }
             $('#quest-building-door').text('Find the Lost Item');
+        } else if (questDialogState === 1 && currentDialog === completedDialog1) {
+            questDialogState = 2;
+        } else if (questDialogState === 2 && currentDialog === initialDialog2) {
+            questDialogState = 3;
         }
     }
 }
@@ -482,6 +511,15 @@ function applyAdminChanges() {
     }
 
     toggleAdminPanel(); // Hide panel after applying
+}
+
+function adminCompleteQuest() {
+    hasGloves = true;
+    $('#quest-gloves, #minimap-gloves').hide();
+    if (questStarted) {
+        $('#quest-building-door').text('Return the Gloves!');
+    }
+    toggleAdminPanel();
 }
 
 function updateCreditDisplay() {
@@ -532,6 +570,8 @@ function setupMinimap() {
     const questRoom = $('#quest-room');
     const lockedPath = $('#locked-path');
     const gloves = $('#quest-gloves');
+    const area2Hallway = $('#area2-hallway');
+    const area2Main = $('#area2-main');
 
     const scaleX = MINIMAP_WIDTH / TOTAL_WORLD_WIDTH;
     const scaleY = MINIMAP_HEIGHT / TOTAL_WORLD_HEIGHT;
@@ -583,6 +623,20 @@ function setupMinimap() {
         left: ((gloves.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
         top: ((gloves.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px'
     });
+    
+    $('#minimap-area2-hallway').css({
+        left: ((area2Hallway.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
+        top: ((area2Hallway.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
+        width: (area2Hallway.width() * scaleX) + 'px',
+        height: (area2Hallway.height() * scaleY) + 'px'
+    });
+
+    $('#minimap-area2-main').css({
+        left: ((area2Main.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
+        top: ((area2Main.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
+        width: (area2Main.width() * scaleX) + 'px',
+        height: (area2Main.height() * scaleY) + 'px'
+    });
 
     $('.maze-wall').each(function(index) {
         const wall = $(this);
@@ -624,12 +678,20 @@ $(document).ready(function() {
     // Setup event listeners for admin panel
     $("#minimap").hide(); // Minimap is purchased from the store
     $('#admin-apply-btn').on('click', applyAdminChanges);
+    $('#admin-complete-quest-btn').on('click', adminCompleteQuest);
     $('#admin-close-btn').on('click', toggleAdminPanel);
     $('#dialog-next').on('click', progressDialog);
+
+    // Temporarily show hidden elements to calculate their dimensions and positions correctly
+    $('#quest-hallway, #quest-room, #quest-gloves, .maze-wall, .credit').show();
 
     // Initialize game state and start the loop
     initializeMazeWalls();
     setupMinimap();
+
+    // Hide them again
+    $('#quest-hallway, #quest-room, #quest-gloves, .maze-wall, .credit').hide();
+
     $("#minimap").hide(); // Hide minimap AFTER its contents have been positioned
     updateCreditDisplay();
     requestAnimationFrame(gameLoop);

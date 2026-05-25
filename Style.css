@@ -149,6 +149,32 @@ body {
     box-shadow: inset 0 0 30px rgba(255, 215, 0, 0.3);
 }
 
+/* Area 2 elements */
+#area2-hallway {
+    position: absolute;
+    left: 2000px; /* Connects to the right side of the main world */
+    top: 400px; /* Placed middle-ish vertically */
+    width: 300px;
+    height: 200px;
+    background-color: #0B0E14; /* Match main world ground */
+    border-top: 2px solid #00F3FF;
+    border-bottom: 2px solid #00F3FF;
+}
+
+#area2-main {
+    position: absolute;
+    left: 2300px; /* Connects to the end of the new hallway */
+    top: -500px; /* Starts slightly higher up and goes deep down */
+    width: 1500px;
+    height: 3000px; /* Longer up and down */
+    background-color: #0B0E14;
+    border: 2px solid #00F3FF;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+    background-image: linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
 .maze-wall {
     display: none; /* Shown with quest */
     position: absolute;
@@ -480,6 +506,19 @@ body {
     background-color: transparent;
 }
 
+#minimap-area2-hallway {
+    position: absolute;
+    border-top: 1px solid #00F3FF;
+    border-bottom: 1px solid #00F3FF;
+    background-color: transparent;
+}
+
+#minimap-area2-main {
+    position: absolute;
+    border: 1px solid #00F3FF;
+    background-color: transparent;
+}
+
 .minimap-maze-wall {
     display: none;
     position: absolute;
@@ -489,21 +528,6 @@ body {
 #minimap-world-border {
     border: 1px solid #00F3FF;
     background-color: transparent;
-}
-
-#minimap-gloves {
-    display: none;
-    width: 6px;
-    height: 6px;
-    background-color: #D2B48C;
-    border-radius: 0; /* Make it a square to stand out */
-}
-
-.minimap-credit {
-    display: none;
-    width: 5px;
-    height: 5px;
-    background-color: #F0E68C;
 }
 
 /* Dialog box for conversations */
