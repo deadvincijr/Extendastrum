@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="">
+  <head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="Style.css">
+    <title>Training Site - The Reach</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  </head>
+  <body>
+<div id="Gamebox">
+    <div id="gym-door">Gym Entrance</div>
+    <div id="store-door">Store</div>
+    <div id="locked-path"><div>You need to reach level 3 to unlock this path.</div></div>
+    <div id="quest-building-door">Quest Giver</div>
+    <div id="quest-hallway"></div>
+    <div id="quest-room"></div>
+    <div id="quest-gloves"></div>
+    <!-- Maze Walls -->
+    <div class="maze-wall" id="maze-wall-1"></div>
+    <div class="maze-wall" id="maze-wall-2"></div>
+    <div class="maze-wall" id="maze-wall-3"></div>
+    <div class="maze-wall" id="maze-wall-4"></div>
+    <div class="maze-wall" id="maze-wall-5"></div>
+    <div class="maze-wall" id="maze-wall-6"></div>
+    <div class="maze-wall" id="maze-wall-7"></div>
+    <div class="maze-wall" id="maze-wall-8"></div>
+    <div class="maze-wall" id="maze-wall-9"></div>
+    <div class="maze-wall" id="maze-wall-10"></div>
+    <div class="maze-wall" id="maze-wall-11"></div>
+    <div class="maze-wall" id="maze-wall-12"></div>
+    <div class="maze-wall" id="maze-wall-13"></div>
+    <div class="maze-wall" id="maze-wall-14"></div>
+    <div class="maze-wall" id="maze-wall-15"></div>
+    <div class="maze-wall" id="maze-wall-16"></div>
+    <div class="maze-wall" id="maze-wall-17"></div>
+    <div class="maze-wall" id="maze-wall-18"></div>
+    <div class="maze-wall" id="maze-wall-19"></div>
+    <div class="maze-wall" id="maze-wall-20"></div>
+    <!-- Credits in the maze -->
+    <div class="credit" id="credit-1">$</div>
+    <div class="credit" id="credit-2">$</div>
+    <div class="credit" id="credit-3">$</div>
+    <div class="credit" id="credit-4">$</div>
+    <div class="credit" id="credit-5">$</div>
+</div>
+
+<div id="gym">
+    <div id="gym-contents">
+        <div id="strengthbutton" onclick="trainstrength()">Lift Weights</div>
+        <div id="strengthdisplay"></div>
+        <div id="speed-display"></div>
+        <div id="treadmill"></div>
+        <div id="push-box"></div>
+        <div id="gym-exit-door">Exit</div>
+    </div>
+</div>
+
+<div id="store">
+    <div id="store-contents">
+        <div id="store-greeting">Welcome! What can I get for you?</div>
+        <div id="buy-minimap-btn" onclick="buyMinimap()">Buy Minimap (50 Cred)</div>
+        <div id="store-exit-door">Exit</div>
+    </div>
+</div>
+
+<div id="quest-building">
+    <div id="quest-building-contents">
+        <div id="quest-npc" onclick="talkToNpc()">Talk to Traveler</div>
+        <div id="quest-building-exit-door">Exit</div>
+    </div>
+</div>
+
+<div id="dialog-box">
+    <p id="dialog-text"></p>
+    <button id="dialog-next">Next</button>
+</div>
+
+<div id="credit-display">Credits: 0</div>
+<div id="player"></div>
+<div id="minimap">
+    <div id="minimap-world-view">
+        <div id="minimap-world-border"></div>
+        <div id="minimap-gym"></div>
+        <div id="minimap-store"></div>
+        <div id="minimap-quest-building"></div>
+        <div id="minimap-hallway"></div>
+        <div id="minimap-locked-path"></div>
+        <div id="minimap-quest-room"></div>
+        <div id="minimap-gloves"></div>
+        <!-- Minimap Maze Walls -->
+        <div class="minimap-maze-wall" id="minimap-maze-wall-1"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-2"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-3"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-4"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-5"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-6"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-7"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-8"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-9"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-10"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-11"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-12"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-13"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-14"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-15"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-16"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-17"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-18"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-19"></div>
+        <div class="minimap-maze-wall" id="minimap-maze-wall-20"></div>
+        <!-- Minimap Credits -->
+        <div class="minimap-credit" id="minimap-credit-1"></div>
+        <div class="minimap-credit" id="minimap-credit-2"></div>
+        <div class="minimap-credit" id="minimap-credit-3"></div>
+        <div class="minimap-credit" id="minimap-credit-4"></div>
+        <div class="minimap-credit" id="minimap-credit-5"></div>
+    </div>
+    <div id="minimap-player"></div>
+</div>
+<div id="minimap-tooltip">
+    <p>It's dark in the unpowered areas. Use your minimap to see what's around you.</p>
+</div>
+<div id="fog-of-war"></div>
+
+<div id="admin-panel">
+    <button id="admin-close-btn">X</button>
+    <h2>Admin Panel</h2>
+    <div class="admin-control">
+        <label for="admin-strength">Strength:</label>
+        <input type="number" id="admin-strength" min="0">
+    </div>
+    <div class="admin-control">
+        <label for="admin-speed">Speed:</label>
+        <input type="number" id="admin-speed" step="0.1" min="0.1">
+    </div>
+    <button id="admin-apply-btn">Apply Changes</button>
+</div>
+    <script src="Script.js"></script>
+  </body>
+</html>
