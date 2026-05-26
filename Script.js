@@ -30,8 +30,8 @@ let dialogIndex = 0;
 // Define the total bounds of the playable area for the minimap
 const TOTAL_WORLD_X_MIN = -500;
 const TOTAL_WORLD_Y_MIN = -2200;
-const TOTAL_WORLD_WIDTH = 4300; // from -500 to 3800
-const TOTAL_WORLD_HEIGHT = 4700; // from -2200 to 2500
+const TOTAL_WORLD_WIDTH = 5000; // from -500 to 4500
+const TOTAL_WORLD_HEIGHT = 5300; // from -2200 to 3100
 
 // Track which keys are currently held down
 const keys = { left: false, up: false, right: false, down: false };
@@ -70,8 +70,16 @@ $(document).keyup(function(e) {
     }
 });
 
-function gameLoop() {
+let lastTime = performance.now();
+
+function gameLoop(currentTime) {
+    if (!currentTime) currentTime = performance.now();
+    let dt = (currentTime - lastTime) / (1000 / 60); // Normalize to 60fps
+    lastTime = currentTime;
+    if (dt > 3) dt = 3; // Prevent huge jumps if tab is inactive
+
     let moved = false;
+    let currentSpeed = speedStat * dt;
 
     if (!isUIVisible) { // Only allow movement if no UI is blocking
         if (keys.left || keys.up || keys.right || keys.down) {
@@ -80,8 +88,8 @@ function gameLoop() {
 
         if (moved) {
             if (currentLocation === 'world') {
-                let dx = (keys.left ? -speedStat : (keys.right ? speedStat : 0));
-                let dy = (keys.up ? -speedStat : (keys.down ? speedStat : 0));
+                let dx = (keys.left ? -currentSpeed : (keys.right ? currentSpeed : 0));
+                let dy = (keys.up ? -currentSpeed : (keys.down ? currentSpeed : 0));
 
                 // Try moving on X axis, then on Y axis, to allow sliding
                 if (dx !== 0 && isValidWorldPosition(playerPos.x + dx, playerPos.y)) {
@@ -129,7 +137,7 @@ function gameLoop() {
                 let origPlayerY = playerPos.y;
 
                 // --- Handle X-axis movement ---
-                let dx = (keys.left ? -speedStat : (keys.right ? speedStat : 0));
+                let dx = (keys.left ? -currentSpeed : (keys.right ? currentSpeed : 0));
                 if (dx !== 0) {
                     if (isRectColliding({x: origPlayerX + dx, y: origPlayerY, w: 50, h: 50}, {x: boxPos.x, y: boxPos.y, w: 100, h: 100})) {
                         let nextBoxX = boxPos.x + dx;
@@ -138,7 +146,7 @@ function gameLoop() {
                 }
 
                 // --- Handle Y-axis movement ---
-                let dy = (keys.up ? -speedStat : (keys.down ? speedStat : 0));
+                let dy = (keys.up ? -currentSpeed : (keys.down ? currentSpeed : 0));
                 if (dy !== 0) {
                     if (isRectColliding({x: playerPos.x, y: origPlayerY + dy, w: 50, h: 50}, {x: boxPos.x, y: boxPos.y, w: 100, h: 100})) {
                         let nextBoxY = boxPos.y + dy;
@@ -149,8 +157,8 @@ function gameLoop() {
                 updateGymCamera();
                 $('#push-box').css({left: boxPos.x + 'px', top: boxPos.y + 'px'});
             } else if (currentLocation === 'store') {
-                let dx = (keys.left ? -speedStat : (keys.right ? speedStat : 0));
-                let dy = (keys.up ? -speedStat : (keys.down ? speedStat : 0));
+                let dx = (keys.left ? -currentSpeed : (keys.right ? currentSpeed : 0));
+                let dy = (keys.up ? -currentSpeed : (keys.down ? currentSpeed : 0));
                 playerPos.x += dx;
                 playerPos.y += dy;
                 // Add boundary checks for the store
@@ -159,8 +167,8 @@ function gameLoop() {
                 playerPos.y = Math.max(0, Math.min(playerPos.y, STORE_HEIGHT - size));
                 updateStoreCamera();
             } else if (currentLocation === 'quest_building') {
-                let dx = (keys.left ? -speedStat : (keys.right ? speedStat : 0));
-                let dy = (keys.up ? -speedStat : (keys.down ? speedStat : 0));
+                let dx = (keys.left ? -currentSpeed : (keys.right ? currentSpeed : 0));
+                let dy = (keys.up ? -currentSpeed : (keys.down ? currentSpeed : 0));
                 playerPos.x += dx;
                 playerPos.y += dy;
                 // Add boundary checks for the quest building
@@ -171,6 +179,7 @@ function gameLoop() {
             }
             if (moved) {
                 checkCollision();
+                updateCoordinatesDisplay();
             }
         }
     }
@@ -188,11 +197,14 @@ function isValidWorldPosition(x, y) {
     const inRoom = (x >= -500 && x <= 2500 - size && y >= -2200 && y <= -200);
     
     // Area 2 bounds
-    const inArea2Hallway = (x >= 1950 && x <= 2300 - size && y >= 400 && y <= 600 - size);
-    const inArea2Main = (x >= 2250 && x <= 3800 - size && y >= -500 && y <= 2500 - size);
+    const inArea2HallwayRight = (x >= 1950 && x <= 3050 - size && y >= 400 && y <= 600 - size);
+    const inArea2HallwayDown = (x >= 2300 && x <= 2500 - size && y >= 600 - size && y <= 1600 - size);
+    const inArea2Main = (x >= 1500 && x <= 3000 - size && y >= 1600 - size && y <= 3100 - size);
+    
+    const inArea3Main = (x >= 3000 && x <= 4500 - size && y >= -250 && y <= 1250 - size);
 
     // Check if player is in a valid zone
-    const inWalkableArea = inMain || ( (questDialogState >= 1 && hasMinimap) && (inHallway || inRoom) ) || inArea2Hallway || inArea2Main;
+    const inWalkableArea = inMain || ( (questDialogState >= 1 && hasMinimap) && (inHallway || inRoom) ) || inArea2HallwayRight || inArea2HallwayDown || inArea2Main || inArea3Main;
     if (!inWalkableArea) return false;
 
     // Check for collision with maze walls if the quest has started
@@ -221,8 +233,7 @@ function updateCamera() {
 
     // Move the world opposite to the player's logical position
     $("#Gamebox").css({
-        "left": (-playerPos.x - 25 + screenCenterX) + "px",
-        "top": (-playerPos.y - 25 + screenCenterY) + "px"
+        "transform": `translate(${-playerPos.x - 25 + screenCenterX}px, ${-playerPos.y - 25 + screenCenterY}px)`
     });
 }
 
@@ -232,8 +243,7 @@ function updateGymCamera() {
 
     // Move the gym contents opposite to the player's logical position
     $("#gym-contents").css({
-        "left": (-playerPos.x - 25 + screenCenterX) + "px",
-        "top": (-playerPos.y - 25 + screenCenterY) + "px"
+        "transform": `translate(${-playerPos.x - 25 + screenCenterX}px, ${-playerPos.y - 25 + screenCenterY}px)`
     });
 }
 
@@ -243,8 +253,7 @@ function updateStoreCamera() {
 
     // Move the store contents opposite to the player's logical position
     $("#store-contents").css({
-        "left": (-playerPos.x - 25 + screenCenterX) + "px",
-        "top": (-playerPos.y - 25 + screenCenterY) + "px"
+        "transform": `translate(${-playerPos.x - 25 + screenCenterX}px, ${-playerPos.y - 25 + screenCenterY}px)`
     });
 }
 
@@ -254,8 +263,7 @@ function updateQuestBuildingCamera() {
 
     // Move the quest building contents opposite to the player's logical position
     $("#quest-building-contents").css({
-        "left": (-playerPos.x - 25 + screenCenterX) + "px",
-        "top": (-playerPos.y - 25 + screenCenterY) + "px"
+        "transform": `translate(${-playerPos.x - 25 + screenCenterX}px, ${-playerPos.y - 25 + screenCenterY}px)`
     });
 }
 
@@ -357,6 +365,7 @@ function enterGym() {
     updateStrengthDisplay(); // Initialize strength display
     isUIVisible = false; // Ensure movement is enabled in the gym
     updateGymCamera();
+    updateCoordinatesDisplay();
 }
 
 function enterStore() {
@@ -367,6 +376,7 @@ function enterStore() {
     $("#store").show();
     isUIVisible = false;
     updateStoreCamera();
+    updateCoordinatesDisplay();
 }
 
 function enterQuestBuilding() {
@@ -377,6 +387,7 @@ function enterQuestBuilding() {
     $("#quest-building").show();
     isUIVisible = false;
     updateQuestBuildingCamera();
+    updateCoordinatesDisplay();
 }
 
 function goBack() {
@@ -389,6 +400,7 @@ function goBack() {
         $("#minimap").show();
     }
     updateCamera();
+    updateCoordinatesDisplay();
 }
 
 function buyMinimap() {
@@ -534,6 +546,10 @@ function updateSpeedDisplay() {
     $("#speed-display").text("Speed: " + speedStat.toFixed(2));
 }
 
+function updateCoordinatesDisplay() {
+    $("#coordinates-display").text("X: " + Math.round(playerPos.x) + " Y: " + Math.round(playerPos.y));
+}
+
 // Keep your existing trainstrength logic
 function trainstrength() {
     if (strength < 100) {
@@ -570,11 +586,13 @@ function setupMinimap() {
     const questRoom = $('#quest-room');
     const lockedPath = $('#locked-path');
     const gloves = $('#quest-gloves');
-    const area2Hallway = $('#area2-hallway');
+    const area2HallwayRight = $('#area2-hallway-right');
+    const area2HallwayDown = $('#area2-hallway-down');
     const area2Main = $('#area2-main');
+    const area3Main = $('#area3-main');
 
     const scaleX = MINIMAP_WIDTH / TOTAL_WORLD_WIDTH;
-    const scaleY = MINIMAP_HEIGHT / TOTAL_WORLD_HEIGHT;
+    const scaleY = scaleX; // Use uniform scaling to prevent distortion
 
     worldBorder.css({
         left: ((0 - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
@@ -624,11 +642,18 @@ function setupMinimap() {
         top: ((gloves.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px'
     });
     
-    $('#minimap-area2-hallway').css({
-        left: ((area2Hallway.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
-        top: ((area2Hallway.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
-        width: (area2Hallway.width() * scaleX) + 'px',
-        height: (area2Hallway.height() * scaleY) + 'px'
+    $('#minimap-area2-hallway-right').css({
+        left: ((area2HallwayRight.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
+        top: ((area2HallwayRight.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
+        width: (area2HallwayRight.width() * scaleX) + 'px',
+        height: (area2HallwayRight.height() * scaleY) + 'px'
+    });
+
+    $('#minimap-area2-hallway-down').css({
+        left: ((area2HallwayDown.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
+        top: ((area2HallwayDown.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
+        width: (area2HallwayDown.width() * scaleX) + 'px',
+        height: (area2HallwayDown.height() * scaleY) + 'px'
     });
 
     $('#minimap-area2-main').css({
@@ -636,6 +661,13 @@ function setupMinimap() {
         top: ((area2Main.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
         width: (area2Main.width() * scaleX) + 'px',
         height: (area2Main.height() * scaleY) + 'px'
+    });
+
+    $('#minimap-area3-main').css({
+        left: ((area3Main.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
+        top: ((area3Main.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
+        width: (area3Main.width() * scaleX) + 'px',
+        height: (area3Main.height() * scaleY) + 'px'
     });
 
     $('.maze-wall').each(function(index) {
@@ -660,7 +692,7 @@ function setupMinimap() {
 
 function updateMinimap() {
     const scaleX = MINIMAP_WIDTH / TOTAL_WORLD_WIDTH;
-    const scaleY = MINIMAP_HEIGHT / TOTAL_WORLD_HEIGHT;
+    const scaleY = scaleX; // Use uniform scaling to prevent distortion
 
     const mapCenterX = MINIMAP_WIDTH / 2;
     const mapCenterY = MINIMAP_HEIGHT / 2;
@@ -669,8 +701,7 @@ function updateMinimap() {
     const playerScaledY = (playerPos.y - TOTAL_WORLD_Y_MIN) * scaleY;
 
     $('#minimap-world-view').css({
-        left: (-playerScaledX + mapCenterX) + 'px',
-        top: (-playerScaledY + mapCenterY) + 'px'
+        "transform": `translate(${-playerScaledX + mapCenterX}px, ${-playerScaledY + mapCenterY}px)`
     });
 }
 
@@ -694,5 +725,6 @@ $(document).ready(function() {
 
     $("#minimap").hide(); // Hide minimap AFTER its contents have been positioned
     updateCreditDisplay();
+    updateCoordinatesDisplay();
     requestAnimationFrame(gameLoop);
 });

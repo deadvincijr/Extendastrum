@@ -150,30 +150,61 @@ body {
 }
 
 /* Area 2 elements */
-#area2-hallway {
+#area2-hallway-right {
     position: absolute;
-    left: 2000px; /* Connects to the right side of the main world */
-    top: 400px; /* Placed middle-ish vertically */
-    width: 300px;
+    left: 2000px;
+    top: 400px;
+    width: 1000px;
     height: 200px;
-    background-color: #0B0E14; /* Match main world ground */
+    background-color: #0B0E14;
     border-top: 2px solid #00F3FF;
     border-bottom: 2px solid #00F3FF;
+    border-right: 2px solid #00F3FF;
+    z-index: 1;
+}
+
+#area2-hallway-down {
+    position: absolute;
+    left: 2300px;
+    top: 598px; /* Overlap border */
+    width: 200px;
+    height: 1004px; /* Extend slightly to overlap both borders */
+    background-color: #0B0E14;
+    border-left: 2px solid #00F3FF;
+    border-right: 2px solid #00F3FF;
+    z-index: 2;
 }
 
 #area2-main {
     position: absolute;
-    left: 2300px; /* Connects to the end of the new hallway */
-    top: -500px; /* Starts slightly higher up and goes deep down */
+    left: 1500px;
+    top: 1600px;
     width: 1500px;
-    height: 3000px; /* Longer up and down */
+    height: 1500px;
     background-color: #0B0E14;
     border: 2px solid #00F3FF;
     box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
     background-image: linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
                       linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
     background-size: 50px 50px;
+    z-index: 1;
 }
+
+#area3-main {
+    position: absolute;
+    left: 3000px;
+    top: -250px;
+    width: 1500px;
+    height: 1500px;
+    background-color: #0B0E14;
+    border: 2px solid #00F3FF;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+    background-image: linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+     z-index: 1;
+}
+
 
 .maze-wall {
     display: none; /* Shown with quest */
@@ -423,6 +454,18 @@ body {
     z-index: 20;
 }
 
+/* Display for player coordinates */
+#coordinates-display {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background-color: rgba(0, 20, 40, 0.8);
+    border: 2px solid #00F3FF;
+    padding: 5px 15px;
+    border-radius: 10px;
+    z-index: 1000; /* High z-index to stay on top of everything */
+}
+
 /* Tooltip for the minimap */
 #minimap-tooltip {
     display: none;
@@ -506,14 +549,28 @@ body {
     background-color: transparent;
 }
 
-#minimap-area2-hallway {
+#minimap-area2-hallway-right {
     position: absolute;
     border-top: 1px solid #00F3FF;
     border-bottom: 1px solid #00F3FF;
+    border-right: 1px solid #00F3FF;
+    background-color: transparent;
+}
+
+#minimap-area2-hallway-down {
+    position: absolute;
+    border-left: 1px solid #00F3FF;
+    border-right: 1px solid #00F3FF;
     background-color: transparent;
 }
 
 #minimap-area2-main {
+    position: absolute;
+    border: 1px solid #00F3FF;
+    background-color: transparent;
+}
+
+#minimap-area3-main {
     position: absolute;
     border: 1px solid #00F3FF;
     background-color: transparent;
