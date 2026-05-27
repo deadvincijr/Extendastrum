@@ -190,6 +190,33 @@ body {
     z-index: 1;
 }
 
+#area2a-hallway-down {
+    position: absolute;
+    left: 2300px;
+    top: 3098px; /* Overlap border */
+    width: 200px;
+    height: 1004px; /* Extend slightly to overlap both borders */
+    background-color: #0B0E14;
+    border-left: 2px solid #00F3FF;
+    border-right: 2px solid #00F3FF;
+    z-index: 2;
+}
+
+#area2a-main {
+    position: absolute;
+    left: 1500px;
+    top: 4100px;
+    width: 1500px;
+    height: 1500px;
+    background-color: #0B0E14;
+    border: 2px solid #00F3FF;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+    background-image: linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 1;
+}
+
 #area3-main {
     position: absolute;
     left: 3000px;
@@ -565,6 +592,19 @@ body {
 }
 
 #minimap-area2-main {
+    position: absolute;
+    border: 1px solid #00F3FF;
+    background-color: transparent;
+}
+
+#minimap-area2a-hallway-down {
+    position: absolute;
+    border-left: 1px solid #00F3FF;
+    border-right: 1px solid #00F3FF;
+    background-color: transparent;
+}
+
+#minimap-area2a-main {
     position: absolute;
     border: 1px solid #00F3FF;
     background-color: transparent;

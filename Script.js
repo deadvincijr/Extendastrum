@@ -31,7 +31,7 @@ let dialogIndex = 0;
 const TOTAL_WORLD_X_MIN = -500;
 const TOTAL_WORLD_Y_MIN = -2200;
 const TOTAL_WORLD_WIDTH = 5000; // from -500 to 4500
-const TOTAL_WORLD_HEIGHT = 5300; // from -2200 to 3100
+const TOTAL_WORLD_HEIGHT = 7800; // from -2200 to 5600 (Includes Area 2A)
 
 // Track which keys are currently held down
 const keys = { left: false, up: false, right: false, down: false };
@@ -200,11 +200,13 @@ function isValidWorldPosition(x, y) {
     const inArea2HallwayRight = (x >= 1950 && x <= 3050 - size && y >= 400 && y <= 600 - size);
     const inArea2HallwayDown = (x >= 2300 && x <= 2500 - size && y >= 600 - size && y <= 1600 - size);
     const inArea2Main = (x >= 1500 && x <= 3000 - size && y >= 1600 - size && y <= 3100 - size);
+    const inArea2AHallwayDown = (x >= 2300 && x <= 2500 - size && y >= 3100 - size && y <= 4100 - size);
+    const inArea2AMain = (x >= 1500 && x <= 3000 - size && y >= 4100 - size && y <= 5600 - size);
     
     const inArea3Main = (x >= 3000 && x <= 4500 - size && y >= -250 && y <= 1250 - size);
 
     // Check if player is in a valid zone
-    const inWalkableArea = inMain || ( (questDialogState >= 1 && hasMinimap) && (inHallway || inRoom) ) || inArea2HallwayRight || inArea2HallwayDown || inArea2Main || inArea3Main;
+    const inWalkableArea = inMain || ( (questDialogState >= 1 && hasMinimap) && (inHallway || inRoom) ) || inArea2HallwayRight || inArea2HallwayDown || inArea2Main || inArea2AHallwayDown || inArea2AMain || inArea3Main;
     if (!inWalkableArea) return false;
 
     // Check for collision with maze walls if the quest has started
@@ -589,6 +591,8 @@ function setupMinimap() {
     const area2HallwayRight = $('#area2-hallway-right');
     const area2HallwayDown = $('#area2-hallway-down');
     const area2Main = $('#area2-main');
+    const area2AHallwayDown = $('#area2a-hallway-down');
+    const area2AMain = $('#area2a-main');
     const area3Main = $('#area3-main');
 
     const scaleX = MINIMAP_WIDTH / TOTAL_WORLD_WIDTH;
@@ -663,6 +667,20 @@ function setupMinimap() {
         height: (area2Main.height() * scaleY) + 'px'
     });
 
+    $('#minimap-area2a-hallway-down').css({
+        left: ((area2AHallwayDown.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
+        top: ((area2AHallwayDown.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
+        width: (area2AHallwayDown.width() * scaleX) + 'px',
+        height: (area2AHallwayDown.height() * scaleY) + 'px'
+    });
+
+    $('#minimap-area2a-main').css({
+        left: ((area2AMain.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
+        top: ((area2AMain.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
+        width: (area2AMain.width() * scaleX) + 'px',
+        height: (area2AMain.height() * scaleY) + 'px'
+    });
+
     $('#minimap-area3-main').css({
         left: ((area3Main.position().left - TOTAL_WORLD_X_MIN) * scaleX) + 'px',
         top: ((area3Main.position().top - TOTAL_WORLD_Y_MIN) * scaleY) + 'px',
@@ -719,6 +737,8 @@ $(document).ready(function() {
     // Initialize game state and start the loop
     initializeMazeWalls();
     setupMinimap();
+    updateCamera();
+    updateMinimap();
 
     // Hide them again
     $('#quest-hallway, #quest-room, #quest-gloves, .maze-wall, .credit').hide();
